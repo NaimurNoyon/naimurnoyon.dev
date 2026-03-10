@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Naimur Rahman — Flutter Developer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg:#04080f; --bg2:#070d18; --surface:#08101e;
+      --card:#0c1628; --card2:#0f1d33;
+      --accent:#38bdf8; --accent-glow:rgba(56,189,248,.13);
+      --gold:#f59e0b; --green:#34d399;
+      --text:#e1eaf8; --text2:#7a93b0;
+      --border:#14253d; --border2:#1a2e47;
+    }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; cursor:none; }
+
+    /* CURSOR */
+    #cur  { width:8px;height:8px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .1s; }
+    #curR { width:32px;height:32px;border:1px solid rgba(56,189,248,.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-track{background:var(--bg)} ::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+    /* PARTICLE CANVAS BG */
+    #particleCanvas { position:fixed;inset:0;z-index:0;pointer-events:none; }
+
+    /* NAV */
+    nav { position:fixed;top:0;left:0;right:0;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:1.1rem 8%;background:rgba(4,8,15,.8);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);animation:slideDown .8s cubic-bezier(.16,1,.3,1) both; }
+    .logo { font-family:'Outfit',sans-serif;font-weight:900;font-size:1.1rem;letter-spacing:-0.5px; }
+    .logo span { color:var(--accent); }
+    .nav-links { display:flex;gap:2rem;list-style:none; }
+    .nav-links a { text-decoration:none;color:var(--text2);font-size:.875rem;font-weight:500;transition:color .25s;position:relative; }
+    .nav-links a::after { content:'';position:absolute;bottom:-5px;left:0;width:0;height:1px;background:var(--accent);transition:width .3s; }
+    .nav-links a:hover { color:var(--text); }
+    .nav-links a:hover::after { width:100%; }
+    .nav-socials { display:flex;align-items:center;gap:.6rem; }
+    .nav-social { display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--border2);border-radius:8px;color:var(--text2);text-decoration:none;cursor:none;transition:color .2s,border-color .2s,transform .2s,box-shadow .2s; }
+    .nav-social:hover { color:var(--accent);border-color:rgba(56,189,248,.45);transform:translateY(-2px);box-shadow:0 6px 20px rgba(56,189,248,.15); }
+    .nav-social svg { width:17px;height:17px;fill:currentColor; }
+    .hamburger { display:none;flex-direction:column;gap:5px;cursor:none;padding:4px; }
+    .hamburger span { width:22px;height:1.5px;background:var(--text);border-radius:2px;transition:.3s; }
+
+    /* MOB MENU */
+    .mob-menu { position:fixed;inset:0;z-index:190;background:rgba(4,8,15,.97);backdrop-filter:blur(24px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;transform:translateY(-100%);transition:transform .5s cubic-bezier(.16,1,.3,1); }
+    .mob-menu.open { transform:translateY(0); }
+    .mob-menu a { font-family:'Outfit',sans-serif;font-weight:800;font-size:2.4rem;color:var(--text2);text-decoration:none;transition:color .25s; }
+    .mob-menu a:hover { color:var(--accent); }
+
+    /* HERO */
+    #hero { min-height:100vh;display:flex;align-items:center;padding:10rem 8% 6rem;position:relative;overflow:hidden; }
+    .amb { position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none; }
+    .amb1 { width:800px;height:800px;background:radial-gradient(circle,rgba(56,189,248,.07),transparent 65%);top:-250px;right:-200px;animation:drift 14s ease-in-out infinite; }
+    .amb2 { width:550px;height:550px;background:radial-gradient(circle,rgba(245,158,11,.05),transparent 65%);bottom:-120px;left:-80px;animation:drift 18s ease-in-out infinite reverse 4s; }
+    .amb3 { width:300px;height:300px;background:radial-gradient(circle,rgba(52,211,153,.04),transparent 65%);top:38%;left:44%;animation:drift 11s ease-in-out infinite 7s; }
+
+    .hero-layout { display:grid;grid-template-columns:1fr 460px;gap:0;align-items:center;width:100%;position:relative;z-index:2; }
+
+    .orbit-wrap { position:relative;width:480px;height:480px;flex-shrink:0;transform:translateY(-80px) translateX(20px); }
+    #orbitCanvas { width:480px;height:480px;display:block; }
+    #orb-tip { position:fixed;background:var(--card);border:1px solid var(--border2);color:var(--text);font-size:.72rem;font-weight:600;padding:.3rem .75rem;border-radius:7px;white-space:nowrap;font-family:'Outfit',sans-serif;pointer-events:none;z-index:999;opacity:0;transition:opacity .2s; }
+
+    .hero-eyebrow { display:inline-flex;align-items:center;gap:.55rem;padding:.3rem .85rem .3rem .5rem;background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.18);border-radius:100px;font-size:.76rem;font-weight:600;color:var(--accent);letter-spacing:.4px;margin-bottom:2rem;animation:fadeUp .9s .15s cubic-bezier(.16,1,.3,1) both; }
+    .pdot { width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pglow 1.8s ease-in-out infinite; }
+    h1 { font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(3.2rem,7.2vw,6.2rem);line-height:.96;letter-spacing:-3.5px;animation:fadeUp .9s .3s cubic-bezier(.16,1,.3,1) both; }
+    .h-dim { color:var(--text2); }
+    .h-it { font-family:'Playfair Display',serif;font-style:italic;font-weight:400;background:linear-gradient(110deg,var(--accent) 0%,#a78bfa 55%,var(--accent) 100%);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 4s linear infinite; }
+    .hero-sub { margin-top:2rem;font-size:1.08rem;font-weight:400;color:var(--text2);line-height:1.8;max-width:550px;animation:fadeUp .9s .45s cubic-bezier(.16,1,.3,1) both; }
+    .hero-sub strong { color:var(--text);font-weight:600; }
+    .hero-btns { display:flex;gap:1rem;flex-wrap:wrap;margin-top:2.8rem;animation:fadeUp .9s .6s cubic-bezier(.16,1,.3,1) both; }
+    .btn-f { padding:.9rem 2.2rem;background:var(--accent);border-radius:8px;color:var(--bg);font-weight:700;font-size:.95rem;text-decoration:none;cursor:none;letter-spacing:-.2px;transition:transform .2s,box-shadow .25s; }
+    .btn-f:hover { transform:translateY(-2px);box-shadow:0 10px 40px rgba(56,189,248,.35); }
+    .btn-o { padding:.9rem 2.2rem;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-weight:500;font-size:.95rem;text-decoration:none;cursor:none;transition:border-color .25s,color .25s; }
+    .btn-o:hover { border-color:var(--accent);color:var(--accent); }
+    .hero-kpis { display:flex;gap:3rem;flex-wrap:wrap;margin-top:4.5rem;padding-top:3rem;border-top:1px solid var(--border);animation:fadeUp .9s .75s cubic-bezier(.16,1,.3,1) both; }
+    .kv { font-family:'Outfit',sans-serif;font-weight:900;font-size:2.4rem;letter-spacing:-2px;color:var(--accent); }
+    .kv sup { font-size:1rem;letter-spacing:0; }
+    .kl { font-size:.78rem;color:var(--text2);font-weight:400;margin-top:.15rem;letter-spacing:.3px; }
+
+    /* SECTIONS */
+    section { padding:7rem 8%;position:relative;z-index:2; }
+    .eyebrow { display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem; }
+    .eyebrow::before { content:'';width:18px;height:1px;background:var(--accent); }
+    .sec-t { font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-1.5px;line-height:1.05; }
+    .sec-s { color:var(--text2);font-size:.95rem;line-height:1.75;margin-top:.6rem;max-width:500px; }
+
+    /* ABOUT */
+    #about { background:var(--surface); }
+    .about-grid { display:grid;grid-template-columns:340px 1fr;gap:5rem;align-items:start;margin-top:4rem; }
+    .profile-card { background:var(--card);border:1px solid var(--border);border-radius:22px;overflow:hidden;position:sticky;top:100px; }
+    .profile-top { padding:2.2rem 2rem 1.8rem;background:linear-gradient(160deg,rgba(56,189,248,.06),transparent);text-align:center;border-bottom:1px solid var(--border); }
+    .av { width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(167,139,250,.15));border:2px solid rgba(56,189,248,.25);display:flex;align-items:center;justify-content:center;font-size:3rem;margin:0 auto 1rem;animation:float 5s ease-in-out infinite; }
+    .pname { font-family:'Outfit',sans-serif;font-weight:800;font-size:1.25rem;letter-spacing:-.5px; }
+    .prole { font-size:.8rem;color:var(--accent);font-weight:600;margin-top:.3rem; }
+    .avail { display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .7rem;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);border-radius:100px;font-size:.7rem;color:var(--green);font-weight:600;margin-top:.75rem; }
+    .avail span { width:6px;height:6px;border-radius:50%;background:var(--green);animation:pglow 1.8s ease-in-out infinite; }
+    .prows { padding:1.4rem 1.8rem;display:flex;flex-direction:column;gap:.85rem; }
+    .prow { display:flex;align-items:flex-start;gap:.75rem;font-size:.84rem; }
+    .pi { width:28px;height:28px;flex-shrink:0;border-radius:7px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.8rem; }
+    .pl-lbl { font-size:.68rem;color:var(--text2);display:block; }
+    .pl-val { font-weight:600;font-size:.84rem; }
+    .about-txt p { color:var(--text2);line-height:1.85;font-size:.96rem;margin-bottom:1.1rem; }
+    .about-txt strong { color:var(--text);font-weight:600; }
+    .domain-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.55rem;margin-top:1.8rem; }
+    .dtag { display:flex;align-items:center;gap:.5rem;padding:.45rem .75rem;background:var(--card);border:1px solid var(--border);border-radius:9px;font-size:.77rem;font-weight:500;color:var(--text2);transition:border-color .25s,color .25s; }
+    .dtag:hover { border-color:var(--accent);color:var(--text); }
+    .chips { display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.8rem; }
+    .chip { padding:.28rem .75rem;border:1px solid var(--border);border-radius:100px;font-size:.74rem;color:var(--text2);font-weight:500;transition:border-color .25s,color .25s,background .25s; }
+    .chip:hover { border-color:var(--accent);color:var(--accent);background:var(--accent-glow); }
+
+    /* SKILLS */
+    .sk-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1.2rem;margin-top:3.5rem; }
+    .sk { background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.75rem;position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .25s,box-shadow .3s; }
+    .sk::before { content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .3s; }
+    .sk:hover { transform:translateY(-5px);border-color:rgba(56,189,248,.3);box-shadow:0 20px 60px rgba(56,189,248,.07); }
+    .sk:hover::before { opacity:1; }
+    .sk-ico { font-size:1.85rem;margin-bottom:.95rem;display:block; }
+    .sk-n { font-family:'Outfit',sans-serif;font-weight:700;font-size:.98rem;letter-spacing:-.3px;margin-bottom:.38rem; }
+    .sk-d { font-size:.81rem;color:var(--text2);line-height:1.6;margin-bottom:1rem; }
+    .brow { display:flex;justify-content:space-between;font-size:.71rem;color:var(--text2);margin-bottom:.38rem; }
+    .brow strong { color:var(--accent); }
+    .bar { height:3px;background:var(--border2);border-radius:100px;overflow:hidden; }
+    .bf { height:100%;width:0;border-radius:100px;background:linear-gradient(90deg,var(--accent),#a78bfa);transition:width 1.4s cubic-bezier(.16,1,.3,1); }
+
+    /* PROJECTS */
+    #projects { background:var(--surface); }
+    .pg { display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.4rem;margin-top:3.5rem; }
+    .pc { background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .25s,box-shadow .3s; }
+    .pc:hover { transform:translateY(-7px);border-color:rgba(56,189,248,.28);box-shadow:0 28px 70px rgba(56,189,248,.08); }
+    .pt { height:125px;position:relative;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden; }
+    .pt::after { content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,var(--card)); }
+    .pb { padding:1.4rem;flex:1;display:flex;flex-direction:column; }
+    .tags { display:flex;gap:.32rem;flex-wrap:wrap;margin-bottom:.75rem; }
+    .t { padding:.17rem .55rem;border-radius:100px;font-size:.66rem;font-weight:600; }
+    .tb { background:rgba(56,189,248,.09);color:var(--accent);border:1px solid rgba(56,189,248,.2); }
+    .tp { background:rgba(167,139,250,.09);color:#a78bfa;border:1px solid rgba(167,139,250,.2); }
+    .tg { background:rgba(245,158,11,.09);color:var(--gold);border:1px solid rgba(245,158,11,.2); }
+    .te { background:rgba(52,211,153,.07);color:var(--green);border:1px solid rgba(52,211,153,.18); }
+    .pn { font-family:'Outfit',sans-serif;font-weight:800;font-size:1.02rem;letter-spacing:-.4px;margin-bottom:.4rem; }
+    .pd { font-size:.81rem;color:var(--text2);line-height:1.65;flex:1;margin-bottom:1rem; }
+    .pls { display:flex;gap:.45rem;flex-wrap:wrap; }
+    .pl { display:inline-flex;align-items:center;gap:.28rem;padding:.28rem .7rem;border-radius:7px;font-size:.74rem;font-weight:600;text-decoration:none;cursor:none;transition:background .25s; }
+    .pla { border:1px solid rgba(56,189,248,.25);color:var(--accent); } .pla:hover { background:rgba(56,189,248,.1); }
+    .pli { border:1px solid rgba(167,139,250,.25);color:#a78bfa; } .pli:hover { background:rgba(167,139,250,.1); }
+    .plc { border:1px solid rgba(245,158,11,.25);color:var(--gold); } .plc:hover { background:rgba(245,158,11,.08); }
+    .plp { border:1px solid var(--border);color:var(--text2);opacity:.55; }
+    .role-pill { display:inline-flex;align-items:center;gap:.3rem;padding:.16rem .55rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);border-radius:100px;font-size:.65rem;font-weight:700;color:var(--accent);letter-spacing:.3px;margin-bottom:.7rem; }
+
+    /* EXPERIENCE */
+    .exp-grid { display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:3.5rem; }
+    .ex { background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.9rem;position:relative;overflow:hidden;transition:border-color .25s,transform .3s; }
+    .ex:hover { border-color:rgba(56,189,248,.25);transform:translateY(-3px); }
+    .ex::after { content:attr(data-n);position:absolute;right:1.4rem;top:1.2rem;font-family:'Outfit',sans-serif;font-weight:900;font-size:4.5rem;color:rgba(56,189,248,.04);line-height:1;letter-spacing:-3px;pointer-events:none; }
+    .ey { font-size:.7rem;color:var(--accent);font-weight:700;letter-spacing:2px;margin-bottom:.5rem; }
+    .er { font-family:'Outfit',sans-serif;font-weight:800;font-size:1.07rem;letter-spacing:-.4px;margin-bottom:.22rem; }
+    .eco { font-size:.83rem;color:var(--text2);margin-bottom:.7rem; }
+    .ed { font-size:.82rem;color:var(--text2);line-height:1.7; }
+
+    /* CONTACT */
+    #contact { text-align:center; }
+    .ctw { max-width:660px;margin:3.5rem auto 0; }
+    .ctc { background:var(--card);border:1px solid var(--border);border-radius:28px;padding:3.5rem 3rem;position:relative;overflow:hidden; }
+    .ctc::before { content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:440px;height:440px;background:radial-gradient(circle,rgba(56,189,248,.07),transparent 65%);pointer-events:none; }
+    .ct-h { font-family:'Outfit',sans-serif;font-weight:900;font-size:2.1rem;letter-spacing:-1.5px;margin-bottom:.9rem;position:relative; }
+    .ct-h em { font-family:'Playfair Display',serif;font-style:italic;font-weight:400;color:var(--accent); }
+    .ctc p { color:var(--text2);font-size:.95rem;line-height:1.75;margin-bottom:2.5rem;max-width:420px;margin-left:auto;margin-right:auto;position:relative; }
+    .cg { display:grid;grid-template-columns:1fr 1fr;gap:.75rem;position:relative; }
+    .cl { display:flex;align-items:center;gap:.75rem;padding:.85rem 1.1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;color:var(--text);text-decoration:none;font-size:.87rem;font-weight:500;cursor:none;transition:border-color .25s,color .25s,background .25s,transform .2s; }
+    .cl:hover { border-color:var(--accent);color:var(--accent);background:var(--accent-glow);transform:translateY(-2px); }
+    .cl-ico { font-size:1.15rem; }
+    .cl-sub { font-size:.68rem;color:var(--text2);display:block; }
+
+    /* FOOTER */
+    footer { padding:2rem 8%;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--text2);font-size:.79rem;position:relative;z-index:2;flex-wrap:wrap;gap:.5rem; }
+    footer strong { color:var(--text); }
+    footer .ht { color:var(--accent); }
+
+    /* REVEAL */
+    .rev   { opacity:0;transform:translateY(28px);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1); }
+    .rev.in { opacity:1;transform:translateY(0); }
+    .rev-l { opacity:0;transform:translateX(-28px);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1); }
+    .rev-l.in { opacity:1;transform:translateX(0); }
+    .rev-r { opacity:0;transform:translateX(28px);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1); }
+    .rev-r.in { opacity:1;transform:translateX(0); }
+
+    /* KEYFRAMES */
+    @keyframes slideDown { from{opacity:0;transform:translateY(-18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp    { from{opacity:0;transform:translateY(26px)}  to{opacity:1;transform:translateY(0)} }
+    @keyframes drift     { 0%,100%{transform:translate(0,0)} 33%{transform:translate(22px,-22px)} 66%{transform:translate(-18px,18px)} }
+    @keyframes pglow     { 0%,100%{opacity:1;box-shadow:0 0 8px currentColor} 50%{opacity:.3;box-shadow:none} }
+    @keyframes float     { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes shimmer   { from{background-position:0%} to{background-position:200%} }
+
+    /* RESPONSIVE */
+    @media(max-width:1100px) { .orbit-wrap{display:none;} .hero-layout{grid-template-columns:1fr;} }
+    @media(max-width:960px)  { .about-grid{grid-template-columns:1fr;gap:2.5rem;} .profile-card{position:static;max-width:400px;} .exp-grid{grid-template-columns:1fr;} }
+    @media(max-width:680px)  { .nav-links,.nav-socials{display:none;} .hamburger{display:flex;} h1{letter-spacing:-2px;} .hero-kpis{gap:1.8rem;} .kv{font-size:1.8rem;} .pg{grid-template-columns:1fr;} .cg{grid-template-columns:1fr;} footer{flex-direction:column;text-align:center;} }
+  </style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curR"></div>
+<div id="orb-tip"></div>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#about"      onclick="closeMob()">About</a>
+  <a href="#skills"     onclick="closeMob()">Skills</a>
+  <a href="#projects"   onclick="closeMob()">Projects</a>
+  <a href="#experience" onclick="closeMob()">Experience</a>
+  <a href="#contact"    onclick="closeMob()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">naimurnoyon<span>.</span>dev</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-socials">
+    <a href="https://github.com/NaimurNoyon" target="_blank" class="nav-social" title="GitHub">
+      <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+    </a>
+    <a href="https://linkedin.com/in/naimurnoyon" target="_blank" class="nav-social" title="LinkedIn">
+      <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    </a>
+  </div>
+  <div class="hamburger" id="ham" onclick="toggleMob()"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="amb amb1"></div>
+  <div class="amb amb2"></div>
+  <div class="amb amb3"></div>
+  <div class="hero-layout">
+    <div class="hero-inner">
+      <div class="hero-eyebrow"><span class="pdot"></span>Available for freelance &amp; full-time</div>
+      <h1>Flutter<br/><span class="h-dim">developer</span><br/><span class="h-it">who ships.</span></h1>
+      <p class="hero-sub"><strong>3+ years</strong> of professional Flutter development — contributing to real-world production apps across logistics, AI, healthcare, e-commerce, and more. <strong>Clean code. Team-built. Shipped globally.</strong></p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn-f">View My Work</a>
+        <a href="#contact"  class="btn-o">Let's Talk</a>
+      </div>
+      <div class="hero-kpis">
+        <div><div class="kv">3<sup>+</sup></div><div class="kl">Years Experience</div></div>
+        <div><div class="kv">30<sup>+</sup></div><div class="kl">Projects Contributed To</div></div>
+        <!-- <div><div class="kv">2</div><div class="kl">CodeCanyon Products</div></div> -->
+        <div><div class="kv">20<sup>+</sup></div><div class="kl">iOS + Android</div></div>
+      </div>
+    </div>
+    <div class="orbit-wrap">
+      <canvas id="orbitCanvas" width="480" height="480"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="eyebrow">About Me</div>
+  <h2 class="sec-t">The developer<br/>behind the apps.</h2>
+  <div class="about-grid">
+    <div class="rev-l">
+      <div class="profile-card">
+        <div class="profile-top">
+          <div class="av">&#x1F468;&#x200D;&#x1F4BB;</div>
+          <div class="pname">Naimur Rahman</div>
+          <div class="prole">Flutter Developer</div>
+          <div class="avail"><span></span>Available for work</div>
+        </div>
+        <div class="prows">
+          <div class="prow"><div class="pi">&#x1F4CD;</div><div><span class="pl-lbl">Location</span><span class="pl-val">Rajshahi, Bangladesh</span></div></div>
+          <div class="prow"><div class="pi">&#x23F1;&#xFE0F;</div><div><span class="pl-lbl">Experience</span><span class="pl-val">3+ Years</span></div></div>
+          <div class="prow"><div class="pi">&#x1F4F1;</div><div><span class="pl-lbl">Platform</span><span class="pl-val">iOS &amp; Android</span></div></div>
+          <div class="prow"><div class="pi">&#x1F30D;</div><div><span class="pl-lbl">Markets</span><span class="pl-val">USA &middot; Nigeria &middot; BD &middot; Global</span></div></div>
+          <div class="prow"><div class="pi">&#x1F4E7;</div><div><span class="pl-lbl">Email</span><span class="pl-val"><a href="mailto:naimurnoyon.work@gmail.com" style="color:var(--accent);text-decoration:none;">naimurnoyon.work@gmail.com</a></span></div></div>
+          <div class="prow"><div class="pi">&#x1F419;</div><div><span class="pl-lbl">GitHub</span><span class="pl-val"><a href="https://github.com/NaimurNoyon" target="_blank" style="color:var(--accent);text-decoration:none;">NaimurNoyon</a></span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="rev-r">
+      <div class="about-txt">
+        <p>I'm a <strong>Flutter developer</strong> with 3+ years of professional experience contributing to production-grade cross-platform apps. I've worked as part of teams building apps used by real users across the <strong>USA, Nigeria, Bangladesh</strong>, and beyond — from startup MVPs to complex multi-role enterprise systems.</p>
+        <p>I was a <strong>key mobile developer</strong> on each of these projects — responsible for architecture decisions, feature implementation, third-party integrations, and delivery. I care about code quality, scalability, and the tiny UI details that make a product feel truly polished.</p>
+        <p>I've worked with <strong>4 different payment gateway providers</strong>, built real-time socket systems, shipped AI-powered features, and published my own commercial products on <strong>CodeCanyon</strong> as an independent author.</p>
+        <div class="domain-grid">
+          <div class="dtag">&#x1F69B; Logistics &amp; Fleet</div>
+          <div class="dtag">&#x1F6D2; E-Commerce</div>
+          <div class="dtag">&#x1F393; EdTech</div>
+          <div class="dtag">&#x1F3E5; Healthcare</div>
+          <div class="dtag">&#x1F4E1; eSIM / Telecom</div>
+          <div class="dtag">&#x1F319; Islamic Lifestyle</div>
+          <div class="dtag">&#x1F916; AI Chat Apps</div>
+          <div class="dtag">&#x1F310; Social Network</div>
+        </div>
+        <div class="chips">
+          <span class="chip">Flutter</span><span class="chip">Dart</span><span class="chip">BLoC</span>
+          <span class="chip">GetX</span><span class="chip">Provider</span><span class="chip">Clean Architecture</span>
+          <span class="chip">Firebase</span><span class="chip">REST API</span><span class="chip">Stripe</span>
+          <span class="chip">SSLCommerz</span><span class="chip">Flutterwave</span><span class="chip">RevenueCat</span>
+          <span class="chip">Google Maps</span><span class="chip">Socket.IO</span><span class="chip">Pusher</span>
+          <span class="chip">ZEGOCLOUD</span><span class="chip">FCM</span><span class="chip">OneSignal</span>
+          <span class="chip">ChatGPT API</span><span class="chip">Git</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="eyebrow">Skills</div>
+  <h2 class="sec-t">What I bring to<br/>every project.</h2>
+  <p class="sec-s">Hands-on skills developed across real professional projects — not tutorials, not demos.</p>
+  <div class="sk-grid">
+    <div class="sk rev"><span class="sk-ico">&#x1F4F1;</span><div class="sk-n">Flutter &amp; Dart</div><div class="sk-d">Custom widgets, smooth animations, platform channels, pixel-perfect UI on both iOS and Android.</div><div class="brow"><span>Proficiency</span><strong>95%</strong></div><div class="bar"><div class="bf" data-w="95"></div></div></div>
+    <div class="sk rev"><span class="sk-ico">&#x1F3D7;&#xFE0F;</span><div class="sk-n">Architecture &amp; State</div><div class="sk-d">Clean Architecture, BLoC, GetX, Provider — scalable, testable code for multi-role production apps.</div><div class="brow"><span>Proficiency</span><strong>92%</strong></div><div class="bar"><div class="bf" data-w="92"></div></div></div>
+    <div class="sk rev"><span class="sk-ico">&#x1F525;</span><div class="sk-n">Firebase Suite</div><div class="sk-d">Auth, Firestore, Cloud Functions, FCM, Crashlytics — complete backend integration.</div><div class="brow"><span>Proficiency</span><strong>88%</strong></div><div class="bar"><div class="bf" data-w="88"></div></div></div>
+    <div class="sk rev"><span class="sk-ico">&#x1F4B3;</span><div class="sk-n">Payment Gateways</div><div class="sk-d">Stripe, SSLCommerz, Flutterwave, RevenueCat — secure payments across regions and currencies.</div><div class="brow"><span>Proficiency</span><strong>87%</strong></div><div class="bar"><div class="bf" data-w="87"></div></div></div>
+    <div class="sk rev"><span class="sk-ico">&#x26A1;</span><div class="sk-n">Real-Time Systems</div><div class="sk-d">Socket.IO, Pusher, WebSockets — live chat, GPS tracking, notifications at scale.</div><div class="brow"><span>Proficiency</span><strong>84%</strong></div><div class="bar"><div class="bf" data-w="84"></div></div></div>
+    <div class="sk rev"><span class="sk-ico">&#x1F5FA;&#xFE0F;</span><div class="sk-n">Maps &amp; Location</div><div class="sk-d">Google Maps, live GPS tracking, geofencing, Qibla compass, location-based discovery.</div><div class="brow"><span>Proficiency</span><strong>82%</strong></div><div class="bar"><div class="bf" data-w="82"></div></div></div>
+    <div class="sk rev"><span class="sk-ico">&#x1F916;</span><div class="sk-n">AI &amp; API Integration</div><div class="sk-d">ChatGPT API, voice-to-text, TTS, ZEGOCLOUD video — AI and communication features on mobile.</div><div class="brow"><span>Proficiency</span><strong>82%</strong></div><div class="bar"><div class="bf" data-w="82"></div></div></div>
+    <div class="sk rev"><span class="sk-ico">&#x1F3A8;</span><div class="sk-n">UI / UX Polish</div><div class="sk-d">Figma-to-Flutter, smooth animations, responsive layouts, dark mode — details matter.</div><div class="brow"><span>Proficiency</span><strong>90%</strong></div><div class="bar"><div class="bf" data-w="90"></div></div></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="eyebrow">Projects</div>
+  <h2 class="sec-t">Professional work<br/>I contributed to.</h2>
+  <p class="sec-s">Production apps I worked on as a Flutter developer — responsible for mobile architecture, feature development, and third-party integrations.</p>
+  <div class="pg">
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#060f1e,#0b1c38);">&#x1F69B;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Flutter Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tp">BLoC</span><span class="t tp">Clean Arch</span><span class="t tb">Google Maps</span><span class="t tg">SSLCommerz</span></div>
+        <div class="pn">Easy Truck Venture</div>
+        <div class="pd">3-app logistics ecosystem (Owner/Driver, Officer/Dealer, Partner). I built the full mobile architecture using Clean Architecture + BLoC, implemented trip workflows, role-based auth, Google Maps live tracking, and SSLCommerz payment integration.</div>
+        <div class="pls">
+          <a href="https://play.google.com/store/apps/details?id=com.easytruck.driver"  target="_blank" class="pl pla">&#x25B6; Driver</a>
+          <a href="https://play.google.com/store/apps/details?id=com.easytruck.dealer"  target="_blank" class="pl pla">&#x25B6; Officer</a>
+          <a href="https://play.google.com/store/apps/details?id=com.easytruck.partner" target="_blank" class="pl pla">&#x25B6; Partner</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#081408,#102210);">&#x1F6CE;&#xFE0F;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Mobile Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tb">GetX</span><span class="t tg">Stripe</span><span class="t tp">Pusher</span><span class="t te">USA</span></div>
+        <div class="pn">Kanga — Service Booking</div>
+        <div class="pd">Dual-app booking platform for the US market. I developed both the Business and User apps — booking flow, staff &amp; slot management, Stripe payments, real-time Pusher chat, and Google Maps location discovery.</div>
+        <div class="pls">
+          <a href="https://play.google.com/store/apps/details?id=com.kangabooking.users" target="_blank" class="pl pla">&#x25B6; Android</a>
+          <a href="https://apps.apple.com/us/app/kanga/id6627336933" target="_blank" class="pl pli">&#x1F34E; iOS</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#100e06,#201c08);">&#x1F393;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Flutter Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tb">GetX</span><span class="t tg">Flutterwave</span><span class="t te">Nigeria</span></div>
+        <div class="pn">UniSavy — Study Abroad</div>
+        <div class="pd">Education consultancy app for a Nigeria-based firm. I developed the entire mobile app — student profiles, university browsing, multi-step document submission, Flutterwave payment integration, and consultation scheduling.</div>
+        <div class="pls">
+          <a href="https://play.google.com/store/apps/details?id=com.unisavi.app.unisavi" target="_blank" class="pl pla">&#x25B6; Android</a>
+          <a href="https://apps.apple.com/us/app/unisavi/id6752886962" target="_blank" class="pl pli">&#x1F34E; iOS</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#060c1a,#0c162e);">&#x1F4E1;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Flutter Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tb">GetX</span><span class="t tg">Stripe</span><span class="t tp">eSIM</span></div>
+        <div class="pn">NoRoaming — Global eSIM</div>
+        <div class="pd">Global eSIM marketplace (100+ countries). I was responsible for the entire mobile side — package browsing, eSIM purchase &amp; install flow, data balance tracking, family plan management, and Stripe payment integration.</div>
+        <div class="pls">
+          <a href="https://play.google.com/store/apps/details?id=com.noroaming.app" target="_blank" class="pl pla">&#x25B6; Android</a>
+          <a href="https://apps.apple.com/us/app/noroaming/id6747082990" target="_blank" class="pl pli">&#x1F34E; iOS</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#06081a,#0e1030);">&#x1F319;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Flutter Developer &middot; CodeCanyon Author</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tb">Provider</span><span class="t tp">AI API</span><span class="t tg">7 Languages</span></div>
+        <div class="pn">JazakAllah — Islamic Lifestyle</div>
+        <div class="pd">All-in-one Islamic app I built and published commercially. Features prayer times, Adhan alerts, Qibla compass, Quran, Hadith, Zakat calculator, AI Islamic assistant, mosque finder, in-app purchases, and 7-language support.</div>
+        <div class="pls">
+          <a href="https://play.google.com/store/apps/details?id=com.netrocreative.jazakallah" target="_blank" class="pl pla">&#x25B6; Android</a>
+          <a href="https://codecanyon.net/item/jazakallah-tasbih-counter-app/44905917" target="_blank" class="pl plc">&#x1F6D2; CodeCanyon</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#100818,#1e1028);">&#x1F310;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Mobile Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tb">GetX</span><span class="t tp">Socket.IO</span><span class="t tp">ZEGOCLOUD</span></div>
+        <div class="pn">Atti — City Social Network</div>
+        <div class="pd">Location-based social app for a private client. I implemented the full mobile side — location-based friend suggestions, social feed with reactions, real-time Socket.IO chat with file sharing, and ZEGOCLOUD 1:1 &amp; group video calling.</div>
+        <div class="pls"><span class="pl plp">&#x1F512; Confidential Client</span></div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#0a0616,#140c26);">&#x1F916;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Flutter Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tp">ChatGPT API</span><span class="t tg">RevenueCat</span><span class="t tb">Firebase</span></div>
+        <div class="pn">DreamPath — AI Dream Interpreter</div>
+        <div class="pd">AI chat app for a private client. I handled the complete mobile implementation — ChatGPT API integration with custom prompts, Firebase Auth + Firestore for chat history, and RevenueCat subscription management for iOS &amp; Android.</div>
+        <div class="pls"><span class="pl plp">&#x1F512; Confidential Client</span></div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#0a0e06,#161e0c);">&#x1F3AE;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Flutter Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tb">Provider</span><span class="t tg">IAP</span><span class="t te">Voice Audio</span></div>
+        <div class="pn">Kids Learn — Gamified Education</div>
+        <div class="pd">Children's learning app (Preschool–Grade 3). My contributions include grade-based content system, interactive mini-games, voice-guided lessons, whiteboard module, coin &amp; badge gamification, and parental access controls.</div>
+        <div class="pls">
+          <a href="https://play.google.com/store/apps/details?id=com.netrocreative.qurioapp" target="_blank" class="pl pla">&#x25B6; Android</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#060c0c,#0c1818);">&#x1F931;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Mobile Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tb">Provider</span><span class="t tp">OneSignal</span><span class="t te">USA</span></div>
+        <div class="pn">Edenberry — Maternal Wellness</div>
+        <div class="pd">Postpartum care platform for a US-based client. I built both the User and Coach mobile apps — health &amp; mood tracking, onboarding flows, exercise &amp; nutrition plan assignment, progress reports, push notifications via OneSignal.</div>
+        <div class="pls"><span class="pl plp">&#x1F512; Confidential Client</span></div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#060c08,#0e1810);">&#x1F50A;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Flutter Developer</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tp">Voice-to-Text</span><span class="t tg">TTS</span><span class="t te">AI Avatar</span></div>
+        <div class="pn">Super AI — Voice Chat App</div>
+        <div class="pd">AI chat application for a client. I implemented the complete mobile experience — voice-to-text input, text-to-speech responses, animated AI avatar synchronized to replies, REST API integration, and full chat history management.</div>
+        <div class="pls"><span class="pl plp">&#x1F512; Confidential Client</span></div>
+      </div>
+    </div>
+
+    <div class="pc rev">
+      <div class="pt" style="background:linear-gradient(145deg,#0e0606,#200c0c);">&#x1F5BC;&#xFE0F;</div>
+      <div class="pb">
+        <div class="role-pill">&#x1F468;&#x200D;&#x1F4BB; Flutter Developer &middot; CodeCanyon Author</div>
+        <div class="tags"><span class="t tb">Flutter</span><span class="t tb">GetX</span><span class="t tg">CodeCanyon</span></div>
+        <div class="pn">Wallpers — Wallpaper &amp; Ringtone</div>
+        <div class="pd">Media customization app I built and published as a commercial CodeCanyon product. Features categorized wallpaper &amp; ringtone browsing, favorites system, download &amp; set directly on device, guest &amp; authenticated access modes.</div>
+        <div class="pls">
+          <a href="https://play.google.com/store/apps/details?id=com.netrocreative.flypers" target="_blank" class="pl pla">&#x25B6; Android</a>
+          <a href="https://codecanyon.net/item/wallpers-stunning-wallpapers/45046981" target="_blank" class="pl plc">&#x1F6D2; CodeCanyon</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="eyebrow">Experience</div>
+  <h2 class="sec-t">Journey so far.</h2>
+  <p class="sec-s">From first Flutter widgets to architecting multi-app ecosystems for global clients — 3 years of real-world shipping.</p>
+  <div class="exp-grid">
+
+    <div class="ex rev" data-n="01">
+      <div class="ey">MAR 2023 &mdash; PRESENT</div>
+      <div class="er">Software Developer (Flutter)</div>
+      <div class="eco"><a href="https://netrosystems.com" target="_blank" style="color:var(--accent);text-decoration:none;">Netro Systems</a></div>
+      <div class="ed">
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.55rem;">
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Designed and implemented software solutions across logistics, healthcare, educational, AI-driven, and social platforms.</li>
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Collaborated with cross-functional teams including backend developers, designers, and product managers to deliver scalable and maintainable software products.</li>
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Successfully deployed and published more than 20 mobile applications on Google Play Store and Apple App Store, managing build configurations, store compliance, and release processes.</li>
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Worked closely on publishing and managing mobile app products on CodeCanyon, supporting product submission, updates, and user feedback.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ex rev" data-n="02">
+      <div class="ey">DEC 2022 &mdash; FEB 2023</div>
+      <div class="er">Intern Flutter Developer</div>
+      <div class="eco"><span style="color:var(--accent);">ArsTech Rajshahi</span></div>
+      <div class="ed">
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.55rem;">
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Assisted in developing Flutter mobile applications with REST API integration.</li>
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Implemented UI components and improved application performance.</li>
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Participated in code reviews and Git-based collaboration workflows.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- <div class="ex rev" data-n="03">
+      <div class="ey">ONGOING</div>
+      <div class="er">CodeCanyon Author</div>
+      <div class="eco"><a href="https://codecanyon.net" target="_blank" style="color:var(--accent);text-decoration:none;">Envato Market</a></div>
+      <div class="ed">
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.55rem;">
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Published 2 commercial Flutter app templates — JazakAllah (Islamic lifestyle) and Wallpers (media customization).</li>
+          <li style="display:flex;gap:.5rem;"><span style="color:var(--accent);flex-shrink:0;">&#x25B8;</span>Active products with downloads, reviews, and ongoing customer support on the Envato marketplace.</li>
+        </ul>
+      </div>
+    </div> -->
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="eyebrow" style="justify-content:center;">Contact</div>
+  <h2 class="sec-t" style="text-align:center;">Let's build something<br/>remarkable together.</h2>
+  <div class="ctw">
+    <div class="ctc rev">
+      <div class="ct-h">Got a project? <em>Let's talk.</em></div>
+      <p>Whether it's a startup MVP, a complex enterprise app, or a freelance collaboration — I'd love to hear about it. I reply within 24 hours.</p>
+      <div class="cg">
+        <a href="mailto:naimurnoyon.work@gmail.com" class="cl"><span class="cl-ico">&#x2709;&#xFE0F;</span><div><span>Email</span><span class="cl-sub">naimurnoyon.work@gmail.com</span></div></a>
+        <a href="https://wa.me/8801746380734" target="_blank" class="cl"><span class="cl-ico">&#x1F4AC;</span><div><span>WhatsApp</span><span class="cl-sub">+880 1746 380 734</span></div></a>
+        <a href="https://linkedin.com/in/naimurnoyon" target="_blank" class="cl"><span class="cl-ico">&#x1F4BC;</span><div><span>LinkedIn</span><span class="cl-sub">linkedin.com/in/naimurnoyon</span></div></a>
+        <a href="https://github.com/NaimurNoyon" target="_blank" class="cl"><span class="cl-ico">&#x1F419;</span><div><span>GitHub</span><span class="cl-sub">github.com/NaimurNoyon</span></div></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>Built with <span class="ht">&#x2665;</span> by <strong>Naimur Rahman</strong> &mdash; Flutter Developer</div>
+  <div>&copy; 2026 &middot; All rights reserved</div>
+</footer>
+
+<canvas id="particleCanvas"></canvas>
+
+<script>
+/* ── CURSOR ─────────────────────────────── */
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=(mx-4)+'px';cur.style.top=(my-4)+'px';});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=(rx-16)+'px';curR.style.top=(ry-16)+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='scale(2.5)';curR.style.transform='scale(1.5)';curR.style.opacity='.85';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='scale(1)';curR.style.transform='scale(1)';curR.style.opacity='1';});
+});
+
+/* ── MOBILE NAV ─────────────────────────── */
+let mobOpen=false;
+function toggleMob(){
+  mobOpen=!mobOpen;
+  document.getElementById('mobMenu').classList.toggle('open',mobOpen);
+  const s=document.querySelectorAll('.hamburger span');
+  if(mobOpen){s[0].style.transform='translateY(6.5px) rotate(45deg)';s[1].style.opacity='0';s[2].style.transform='translateY(-6.5px) rotate(-45deg)';}
+  else{s.forEach(x=>{x.style.transform='';x.style.opacity='';})}
+}
+function closeMob(){mobOpen=false;document.getElementById('mobMenu').classList.remove('open');document.querySelectorAll('.hamburger span').forEach(s=>{s.style.transform='';s.style.opacity='';})}
+
+/* ── SCROLL REVEAL ──────────────────────── */
+const ro=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i*65);ro.unobserve(e.target);}});
+},{threshold:.08});
+document.querySelectorAll('.rev,.rev-l,.rev-r').forEach(el=>ro.observe(el));
+
+/* ── SKILL BARS ─────────────────────────── */
+const bo=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.bf').forEach(b=>b.style.width=b.dataset.w+'%');bo.unobserve(e.target);}});
+},{threshold:.2});
+document.querySelectorAll('.sk').forEach(c=>bo.observe(c));
+
+/* ── ACTIVE NAV ─────────────────────────── */
+document.querySelectorAll('section[id]').forEach(s=>
+  new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('.nav-links a').forEach(a=>{
+      a.style.color=a.getAttribute('href')==='#'+e.target.id?'var(--text)':'';
+    });});
+  },{threshold:.4}).observe(s)
+);
+
+/* ── ORBIT CANVAS ───────────────────────── */
+(function(){
+  const canvas=document.getElementById('orbitCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const SIZE=480,cx=SIZE/2,cy=SIZE/2;
+  const DPR=window.devicePixelRatio||1;
+  canvas.width=SIZE*DPR; canvas.height=SIZE*DPR;
+  canvas.style.width=SIZE+'px'; canvas.style.height=SIZE+'px';
+  ctx.scale(DPR,DPR);
+
+  function rrect(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);
+    c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);
+    c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);
+    c.closePath();
+  }
+
+  function iconBox(c,x,y,sz,bg,ba,fn){
+    c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=12;c.shadowOffsetY=3;
+    rrect(c,x,y,sz,sz,sz*.27);c.fillStyle=bg;c.fill();c.restore();
+    c.save();rrect(c,x,y,sz,sz,sz*.27);c.strokeStyle='rgba(56,189,248,'+ba+')';c.lineWidth=1.2;c.stroke();c.restore();
+    fn();
+  }
+
+  const icons=[
+    {ring:0,label:'Flutter',bg:'#0e1d33',draw(c,x,y,sz){
+      c.save();const s=sz*.36;c.translate(x+sz/2,y+sz/2);
+      c.fillStyle='rgba(255,255,255,.93)';
+      c.beginPath();c.moveTo(-s*.8,-s*.6);c.lineTo(s*.7,-s*.6);c.lineTo(0,0);c.lineTo(-s*.15,0);c.closePath();c.fill();
+      c.fillStyle='#54C5F8';
+      c.beginPath();c.moveTo(-s*.8,s*.6);c.lineTo(s*.7,s*.6);c.lineTo(0,0);c.lineTo(-s*.15,0);c.closePath();c.fill();
+      c.fillStyle='rgba(1,87,155,.5)';
+      c.beginPath();c.moveTo(-s*.15,0);c.lineTo(s*.7,s*.6);c.lineTo(s*.7,-s*.6);c.closePath();c.fill();
+      c.restore();
+    }},
+    {ring:0,label:'Dart',bg:'#0a1e1d',draw(c,x,y,sz){
+      c.save();const s=sz*.32,mx2=x+sz/2,my2=y+sz/2;
+      c.beginPath();c.moveTo(mx2,my2-s);c.lineTo(mx2+s*.6,my2-s*.3);c.lineTo(mx2+s*.6,my2+s*.3);c.lineTo(mx2,my2+s);c.lineTo(mx2-s*.6,my2+s*.3);c.lineTo(mx2-s*.6,my2-s*.3);c.closePath();
+      c.fillStyle='#00B4AB';c.fill();
+      const ws=s*.35;c.fillStyle='white';c.fillRect(mx2-ws,my2-ws,ws*2,ws*2);
+      c.restore();
+    }},
+    {ring:1,label:'Firebase',bg:'#1a1200',draw(c,x,y,sz){
+      c.save();const s=sz*.35,mx2=x+sz/2,my2=y+sz/2+s*.1;c.translate(mx2,my2);
+      c.beginPath();c.moveTo(-s*.5,s*.5);c.lineTo(-s*.2,-s*.6);c.lineTo(0,0);c.closePath();c.fillStyle='#FFA000';c.fill();
+      c.beginPath();c.moveTo(0,0);c.lineTo(s*.2,-s*.8);c.lineTo(s*.55,s*.5);c.closePath();c.fillStyle='#F57F17';c.fill();
+      c.beginPath();c.moveTo(-s*.5,s*.5);c.lineTo(0,0);c.lineTo(s*.55,s*.5);c.closePath();c.fillStyle='#FFCA28';c.fill();
+      c.restore();
+    }},
+    {ring:1,label:'BLoC',bg:'#0d1a2e',draw(c,x,y,sz){
+      c.save();c.font='700 '+(sz*.26)+'px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#38bdf8';c.fillText('BLoC',x+sz/2,y+sz/2);c.restore();
+    }},
+    {ring:1,label:'GetX',bg:'#100d1e',draw(c,x,y,sz){
+      c.save();c.font='700 '+(sz*.26)+'px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#a78bfa';c.fillText('GetX',x+sz/2,y+sz/2);c.restore();
+    }},
+    {ring:1,label:'Google Maps',bg:'#1a0e0e',draw(c,x,y,sz){
+      c.save();const s=sz*.32,mx2=x+sz/2,my2=y+sz/2;
+      c.beginPath();c.arc(mx2,my2-s*.1,s*.58,Math.PI,0);c.lineTo(mx2,my2+s*.65);c.closePath();c.fillStyle='#EA4335';c.fill();
+      c.beginPath();c.arc(mx2,my2-s*.1,s*.25,0,Math.PI*2);c.fillStyle='white';c.fill();
+      c.restore();
+    }},
+    {ring:2,label:'Stripe',bg:'#0f0e20',draw(c,x,y,sz){
+      c.save();c.font='800 '+(sz*.34)+'px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#635BFF';c.fillText('S',x+sz/2,y+sz/2+sz*.02);c.restore();
+    }},
+    {ring:2,label:'Socket.IO',bg:'#0e0e0e',draw(c,x,y,sz){
+      c.save();const mx2=x+sz/2,my2=y+sz/2,s=sz*.28;
+      c.beginPath();c.arc(mx2,my2,s,0,Math.PI*2);c.strokeStyle='rgba(255,255,255,.65)';c.lineWidth=1.8;c.stroke();
+      c.beginPath();c.arc(mx2,my2-s*.15,s*.36,Math.PI,0);c.fillStyle='white';c.fill();
+      c.beginPath();c.arc(mx2,my2+s*.15,s*.36,0,Math.PI);c.fillStyle='white';c.fill();
+      c.restore();
+    }},
+    {ring:2,label:'SSLCommerz',bg:'#140e00',draw(c,x,y,sz){
+      c.save();c.font='700 '+(sz*.2)+'px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f59e0b';c.fillText('SSL',x+sz/2,y+sz/2);c.restore();
+    }},
+    {ring:2,label:'Flutterwave',bg:'#1a1100',draw(c,x,y,sz){
+      c.save();const mx2=x+sz/2,my2=y+sz/2,s=sz*.3;
+      for(let i=-1;i<=1;i++){
+        const yy=my2+i*s*.38;
+        c.beginPath();c.moveTo(mx2-s,yy);c.bezierCurveTo(mx2-s*.3,yy-s*.38,mx2+s*.3,yy+s*.38,mx2+s,yy);
+        c.strokeStyle='#F5A623';c.lineWidth=1.8;c.stroke();
+      }
+      c.restore();
+    }},
+    {ring:2,label:'FCM Push',bg:'#0a1628',draw(c,x,y,sz){
+      c.save();const mx2=x+sz/2,my2=y+sz/2,s=sz*.3;
+      c.beginPath();c.arc(mx2,my2-s*.28,s*.42,Math.PI,0);c.lineTo(mx2+s*.42,my2+s*.22);c.lineTo(mx2-s*.42,my2+s*.22);c.closePath();c.fillStyle='#38bdf8';c.fill();
+      c.beginPath();c.arc(mx2,my2+s*.32,s*.17,0,Math.PI*2);c.fillStyle='#7dd3fc';c.fill();
+      c.restore();
+    }},
+    {ring:2,label:'Git',bg:'#1a0e0a',draw(c,x,y,sz){
+      c.save();const mx2=x+sz/2,my2=y+sz/2,s=sz*.28;
+      c.strokeStyle='#F05033';c.lineWidth=2;c.lineCap='round';
+      c.beginPath();c.moveTo(mx2-s*.5,my2+s*.5);c.lineTo(mx2-s*.5,my2-s*.3);c.stroke();
+      c.beginPath();c.moveTo(mx2-s*.5,my2-s*.3);c.bezierCurveTo(mx2-s*.5,my2-s*.8,mx2+s*.5,my2-s*.8,mx2+s*.5,my2-s*.3);c.stroke();
+      c.fillStyle='#F05033';
+      [[-s*.5,s*.5],[-s*.5,-s*.3],[s*.5,-s*.3]].forEach(([dx,dy])=>{c.beginPath();c.arc(mx2+dx,my2+dy,s*.18,0,Math.PI*2);c.fill();});
+      c.restore();
+    }},
+  ];
+
+  const rings=[{r:85,speed:.22,dir:1},{r:152,speed:.14,dir:-1},{r:215,speed:.09,dir:1}];
+  const iSizes=[50,46,42];
+  const byRing=[[],[],[]];
+  icons.forEach(ic=>byRing[ic.ring].push(ic));
+  const ringAngle=[0,0,0];
+  const hoverScale=icons.map(()=>1);
+  let hovered=-1;
+
+  canvas.addEventListener('mousemove',e=>{
+    const rect=canvas.getBoundingClientRect();
+    const sx=(e.clientX-rect.left)*(SIZE/rect.width);
+    const sy=(e.clientY-rect.top)*(SIZE/rect.height);
+    let hit=-1;
+    byRing.forEach((g,ri)=>{
+      const step=(Math.PI*2)/g.length;
+      g.forEach((ic,k)=>{
+        const a=ringAngle[ri]+k*step,sz=iSizes[ri];
+        const ix=cx+Math.cos(a)*rings[ri].r-sz/2;
+        const iy=cy+Math.sin(a)*rings[ri].r-sz/2;
+        if(sx>=ix&&sx<=ix+sz&&sy>=iy&&sy<=iy+sz)hit=icons.indexOf(ic);
+      });
+    });
+    hovered=hit;
+    const tip=document.getElementById('orb-tip');
+    if(hit>=0){tip.textContent=icons[hit].label;tip.style.opacity='1';tip.style.left=(e.clientX-tip.offsetWidth/2)+'px';tip.style.top=(e.clientY-40)+'px';}
+    else tip.style.opacity='0';
+  });
+  canvas.addEventListener('mouseleave',()=>{hovered=-1;document.getElementById('orb-tip').style.opacity='0';});
+
+  let last=null;
+  function draw(ts){
+    if(!last)last=ts;
+    const dt=Math.min((ts-last)/1000,.05);
+    last=ts;
+    ctx.clearRect(0,0,SIZE,SIZE);
+    rings.forEach((r,i)=>{ringAngle[i]+=r.speed*r.dir*dt;});
+
+    [85,152,215].forEach((r,i)=>{
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+      ctx.strokeStyle='rgba(56,189,248,'+[.13,.08,.05][i]+')';ctx.lineWidth=1;ctx.stroke();
+    });
+
+    const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,55);
+    grd.addColorStop(0,'rgba(2,125,253,.2)');grd.addColorStop(1,'rgba(2,125,253,0)');
+    ctx.fillStyle=grd;ctx.beginPath();ctx.arc(cx,cy,55,0,Math.PI*2);ctx.fill();
+
+    const cSz=70,cOff=cSz/2;
+    const grad=ctx.createLinearGradient(cx-cOff,cy-cOff,cx+cOff,cy+cOff);
+    grad.addColorStop(0,'#0553B1');grad.addColorStop(1,'#027DFD');
+    ctx.save();ctx.shadowColor='rgba(2,125,253,.45)';ctx.shadowBlur=22;
+    rrect(ctx,cx-cOff,cy-cOff,cSz,cSz,cSz*.27);ctx.fillStyle=grad;ctx.fill();ctx.restore();
+    ctx.save();rrect(ctx,cx-cOff,cy-cOff,cSz,cSz,cSz*.27);ctx.strokeStyle='rgba(56,189,248,.5)';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+    ctx.save();ctx.translate(cx,cy);const fs=cSz*.34;
+    ctx.fillStyle='rgba(255,255,255,.93)';ctx.beginPath();ctx.moveTo(-fs*.8,-fs*.6);ctx.lineTo(fs*.7,-fs*.6);ctx.lineTo(0,0);ctx.lineTo(-fs*.15,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#54C5F8';ctx.beginPath();ctx.moveTo(-fs*.8,fs*.6);ctx.lineTo(fs*.7,fs*.6);ctx.lineTo(0,0);ctx.lineTo(-fs*.15,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(1,87,155,.5)';ctx.beginPath();ctx.moveTo(-fs*.15,0);ctx.lineTo(fs*.7,fs*.6);ctx.lineTo(fs*.7,-fs*.6);ctx.closePath();ctx.fill();
+    ctx.restore();
+
+    byRing.forEach((g,ri)=>{
+      const step=(Math.PI*2)/g.length;
+      g.forEach((ic,k)=>{
+        const a=ringAngle[ri]+k*step,sz=iSizes[ri];
+        const ix=cx+Math.cos(a)*rings[ri].r-sz/2;
+        const iy=cy+Math.sin(a)*rings[ri].r-sz/2;
+        const idx=icons.indexOf(ic),isHov=(hovered===idx);
+        hoverScale[idx]+=((isHov?1.18:1)-hoverScale[idx])*.1;
+        const sc=hoverScale[idx];
+        ctx.save();ctx.translate(ix+sz/2,iy+sz/2);ctx.scale(sc,sc);ctx.translate(-sz/2,-sz/2);
+        iconBox(ctx,0,0,sz,ic.bg,isHov?.75:.2,()=>ic.draw(ctx,0,0,sz));
+        ctx.restore();
+      });
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ── PARTICLE CANVAS ────────────────────── */
+(function(){
+  const canvas=document.getElementById('particleCanvas');
+  const ctx=canvas.getContext('2d');
+  function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+  resize();
+  window.addEventListener('resize',resize);
+
+  const symbols=['{ }','< />','()','[ ]','//','&&','++','??','=>','::','fn','if','()=>'];
+  const colors=['rgba(56,189,248,','rgba(167,139,250,','rgba(52,211,153,','rgba(245,158,11,'];
+
+  class Particle{
+    constructor(){this.reset(true);}
+    reset(init){
+      this.x=Math.random()*canvas.width;
+      this.y=init?Math.random()*canvas.height:canvas.height+30;
+      this.speedY=-(Math.random()*.28+.08);
+      this.speedX=(Math.random()-.5)*.18;
+      this.opacity=Math.random()*.12+.03;
+      this.maxOp=this.opacity+.05;this.minOp=.02;this.fadeDir=1;
+      this.type=Math.random()>.5?'text':'dot';
+      this.symbol=symbols[Math.floor(Math.random()*symbols.length)];
+      this.size=Math.random()*9+8;
+      this.dotR=Math.random()*1.4+.4;
+      this.color=colors[Math.floor(Math.random()*colors.length)];
+      this.ts=Math.random()*.0012+.0004;
+    }
+    update(){
+      this.x+=this.speedX;this.y+=this.speedY;
+      this.opacity+=this.fadeDir*this.ts;
+      if(this.opacity>=this.maxOp)this.fadeDir=-1;
+      if(this.opacity<=this.minOp)this.fadeDir=1;
+      if(this.y<-40)this.reset(false);
+      if(this.x<-40)this.x=canvas.width+10;
+      if(this.x>canvas.width+40)this.x=-10;
+    }
+    draw(){
+      ctx.save();ctx.globalAlpha=this.opacity;
+      if(this.type==='dot'){
+        ctx.beginPath();ctx.arc(this.x,this.y,this.dotR,0,Math.PI*2);ctx.fillStyle=this.color+'1)';ctx.fill();
+      }else{
+        ctx.font=this.size+'px Outfit,monospace';ctx.fillStyle=this.color+'1)';ctx.fillText(this.symbol,this.x,this.y);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawGrid(){
+    ctx.save();ctx.strokeStyle='rgba(56,189,248,0.016)';ctx.lineWidth=1;
+    for(let x=0;x<=canvas.width;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+    for(let y=0;y<=canvas.height;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+    ctx.restore();
+  }
+
+  const particles=Array.from({length:130},()=>new Particle());
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawGrid();
+    particles.forEach(p=>{p.update();p.draw();});
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
